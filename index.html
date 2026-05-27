@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Révision Philo Terminale</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#faf8f4;--bg2:#f2ede4;--bg3:#e8e0d0;--text:#1a1612;--text2:#5a5248;--text3:#8a8078;--accent:#8b4513;--accent2:#c4702a;--accent3:#e8c49a;--correct:#2d6a4f;--wrong:#9b2226;--border:#d4c8b4;--card:#ffffff;--shadow:rgba(100,70,30,0.08)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+#home{display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:3rem 1.5rem}
+.home-header{text-align:center;margin-bottom:2.5rem;max-width:600px}
+.home-header h1{font-family:'Playfair Display',serif;font-size:clamp(2rem,5vw,3rem);font-weight:600;color:var(--accent);line-height:1.2;margin-bottom:.4rem}
+.home-header p{font-size:1rem;color:var(--text2);font-weight:300}
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;width:100%;max-width:640px;margin-bottom:2rem}
+.mode-card{background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:1.5rem 1.25rem;cursor:pointer;transition:all .2s;text-align:center}
+.mode-card:hover{border-color:var(--accent2);transform:translateY(-2px);box-shadow:0 8px 24px var(--shadow)}
+.mode-card.active{border-color:var(--accent);background:#fff8f0}
+.mode-card .icon{font-size:2rem;margin-bottom:.5rem}
+.mode-card h3{font-size:.9rem;font-weight:500;color:var(--text);margin-bottom:.25rem}
+.mode-card p{font-size:.78rem;color:var(--text3)}
+.notion-selector{width:100%;max-width:640px;margin-bottom:2rem}
+.notion-selector h2{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--text2);margin-bottom:.75rem;font-weight:400;font-style:italic}
+.notions-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:.5rem}
+.notion-btn{background:var(--card);border:1.5px solid var(--border);border-radius:8px;padding:.5rem .75rem;font-size:.8rem;color:var(--text2);cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif;text-align:left}
+.notion-btn:hover{border-color:var(--accent2);color:var(--accent)}
+.notion-btn.selected{border-color:var(--accent);background:#fff3e8;color:var(--accent);font-weight:500}
+.notion-btn.philo{border-style:dashed}
+.select-all-row{display:flex;gap:.5rem;margin-bottom:.75rem}
+.select-all-btn{background:none;border:1px solid var(--border);border-radius:6px;padding:.3rem .75rem;font-size:.78rem;cursor:pointer;color:var(--text3);font-family:'DM Sans',sans-serif;transition:all .15s}
+.select-all-btn:hover{border-color:var(--accent2);color:var(--accent2)}
+.start-btn{background:var(--accent);color:white;border:none;border-radius:10px;padding:.9rem 2.5rem;font-size:1rem;font-family:'DM Sans',sans-serif;font-weight:500;cursor:pointer;transition:all .2s}
+.start-btn:hover{background:var(--accent2);transform:translateY(-1px)}
+.start-btn:disabled{opacity:.4;cursor:default;transform:none}
+#quiz{display:none;min-height:100vh;padding:1.5rem;max-width:720px;margin:0 auto}
+.quiz-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem;padding-bottom:1rem;border-bottom:1px solid var(--border)}
+.quiz-back{background:none;border:1px solid var(--border);border-radius:8px;padding:.4rem .9rem;font-size:.82rem;cursor:pointer;color:var(--text3);font-family:'DM Sans',sans-serif;transition:all .15s}
+.quiz-back:hover{border-color:var(--accent2);color:var(--accent2)}
+.progress-wrap{flex:1;margin:0 1rem}
+.progress-bar-bg{height:4px;background:var(--bg3);border-radius:2px;overflow:hidden}
+.progress-bar{height:100%;background:var(--accent);border-radius:2px;transition:width .4s}
+.progress-label{font-size:.75rem;color:var(--text3);margin-top:.3rem;text-align:center}
+.score-display{font-size:.82rem;color:var(--text2);font-weight:500}
+.question-card{background:var(--card);border:1.5px solid var(--border);border-radius:16px;padding:2rem 1.75rem;box-shadow:0 4px 20px var(--shadow);margin-bottom:1.5rem;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.q-tag{display:inline-block;font-size:.7rem;font-weight:500;padding:.2rem .6rem;border-radius:4px;background:var(--bg2);color:var(--text3);margin-bottom:1rem;letter-spacing:.03em;text-transform:uppercase}
+.q-text{font-family:'Playfair Display',serif;font-size:clamp(1rem,2.5vw,1.2rem);line-height:1.5;color:var(--text);margin-bottom:1.75rem}
+.answers-grid{display:flex;flex-direction:column;gap:.65rem}
+.answer-btn{background:var(--bg);border:1.5px solid var(--border);border-radius:10px;padding:.9rem 1.1rem;text-align:left;cursor:pointer;font-size:.9rem;font-family:'DM Sans',sans-serif;color:var(--text2);transition:all .15s;line-height:1.4;display:flex;align-items:flex-start;gap:.75rem}
+.answer-btn:hover:not(:disabled){border-color:var(--accent2);background:#fff8f0;color:var(--text)}
+.answer-btn.correct{border-color:var(--correct);background:#e8f5ed;color:var(--correct)}
+.answer-btn.wrong{border-color:var(--wrong);background:#fdf0f0;color:var(--wrong)}
+.answer-btn:disabled{cursor:default}
+.answer-letter{display:inline-flex;width:22px;height:22px;border-radius:50%;border:1.5px solid currentColor;align-items:center;justify-content:center;font-size:.7rem;font-weight:600;flex-shrink:0;margin-top:1px;opacity:.7}
+.feedback-box{background:var(--bg2);border-radius:12px;padding:1.25rem 1.5rem;margin-top:1.25rem;display:none}
+.feedback-box.show{display:block;animation:fadeIn .25s ease}
+.feedback-box p{font-size:.88rem;color:var(--text2);line-height:1.6}
+.feedback-box strong{color:var(--text);font-weight:500}
+.feedback-citation{font-family:'Playfair Display',serif;font-style:italic;font-size:.88rem;color:var(--accent);margin-top:.6rem;padding-left:1rem;border-left:2px solid var(--accent3)}
+.next-btn{background:var(--accent);color:white;border:none;border-radius:10px;padding:.75rem 2rem;font-size:.9rem;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;margin-top:1.25rem;width:100%;display:none}
+.next-btn.show{display:block}
+.next-btn:hover{background:var(--accent2)}
+#flashcard{display:none;min-height:100vh;padding:1.5rem;max-width:680px;margin:0 auto}
+.flashcard-card{background:var(--card);border:1.5px solid var(--border);border-radius:20px;padding:2.5rem 2rem;text-align:center;box-shadow:0 6px 28px var(--shadow);cursor:pointer;min-height:280px;display:flex;flex-direction:column;justify-content:center;transition:transform .15s;margin-bottom:1.25rem}
+.flashcard-card:hover{transform:scale(1.01)}
+.fc-hint{font-size:.72rem;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:1.5rem}
+.fc-front{font-family:'Playfair Display',serif;font-size:clamp(1rem,2.5vw,1.25rem);color:var(--text);line-height:1.5}
+.fc-back{display:none}
+.fc-back.show{display:block;animation:fadeIn .3s ease}
+.fc-answer{font-size:.9rem;color:var(--text2);line-height:1.7;margin-bottom:1rem;text-align:left}
+.fc-citation{font-family:'Playfair Display',serif;font-style:italic;font-size:.85rem;color:var(--accent);padding:.75rem 1rem;background:#fff8f0;border-radius:8px;text-align:left}
+.fc-actions{display:flex;gap:.75rem;justify-content:center;margin-top:.5rem}
+.fc-action-btn{border:1.5px solid var(--border);border-radius:10px;padding:.6rem 1.25rem;font-size:.85rem;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .15s;background:var(--card)}
+.fc-action-btn.ok{border-color:var(--correct);color:var(--correct)}
+.fc-action-btn.ok:hover{background:#e8f5ed}
+.fc-action-btn.nok{border-color:var(--wrong);color:var(--wrong)}
+.fc-action-btn.nok:hover{background:#fdf0f0}
+#results{display:none;min-height:100vh;padding:2rem 1.5rem;max-width:640px;margin:0 auto;text-align:center}
+.results-score{font-family:'Playfair Display',serif;font-size:4rem;font-weight:600;color:var(--accent);line-height:1}
+.results-msg{font-size:1.1rem;color:var(--text2);margin:.5rem 0 2rem;font-style:italic}
+.results-detail{text-align:left;background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:1.25rem 1.5rem;margin-bottom:2rem}
+.results-detail h3{font-size:.85rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:1rem}
+.result-item{display:flex;align-items:flex-start;gap:.75rem;padding:.6rem 0;border-bottom:1px solid var(--bg2);font-size:.85rem}
+.result-item:last-child{border-bottom:none}
+.result-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.result-dot.ok{background:var(--correct)}
+.result-dot.ko{background:var(--wrong)}
+.result-q{color:var(--text2);flex:1}
+.result-a{color:var(--text3);font-size:.8rem;margin-top:2px}
+.restart-btn{background:var(--accent);color:white;border:none;border-radius:10px;padding:.85rem 2.5rem;font-size:.95rem;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;margin:0 .5rem .5rem}
+.restart-btn:hover{background:var(--accent2)}
+.restart-btn.outline{background:none;color:var(--accent);border:1.5px solid var(--accent)}
+.restart-btn.outline:hover{background:#fff3e8}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div id="home">
+  <div class="home-header">
+    <h1>Philo Terminale</h1>
+    <p>Fiches de révision &middot; 17 notions &middot; 5 philosophes</p>
+  </div>
+  <div style="width:100%;max-width:640px;margin-bottom:1.5rem">
+    <h2 style="font-family:'Playfair Display',serif;font-size:1rem;color:var(--text2);margin-bottom:.75rem;font-style:italic;font-weight:400">Mode de révision</h2>
+    <div class="mode-grid">
+      <div class="mode-card active" onclick="selectMode('qcm',this)">
+        <div class="icon">📝</div>
+        <h3>QCM</h3>
+        <p>4 choix &middot; correction + citation</p>
+      </div>
+      <div class="mode-card" onclick="selectMode('flashcard',this)">
+        <div class="icon">🃏</div>
+        <h3>Flashcards</h3>
+        <p>Retourne &middot; mémorise &middot; trie</p>
+      </div>
+    </div>
+  </div>
+  <div class="notion-selector">
+    <h2>Choisir les thèmes</h2>
+    <div class="select-all-row">
+      <button class="select-all-btn" onclick="selectAll(true)">Tout sélectionner</button>
+      <button class="select-all-btn" onclick="selectAll(false)">Tout désélectionner</button>
+    </div>
+    <p style="font-size:.74rem;color:var(--text3);margin-bottom:.6rem">Notions pleines &mdash; &mdash; &mdash; Philosophes tirets</p>
+    <div class="notions-grid" id="notionsGrid"></div>
+  </div>
+  <button class="start-btn" id="startBtn" onclick="startSession()">Commencer &rarr;</button>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz">
+  <div class="quiz-header">
+    <button class="quiz-back" onclick="goHome()">&larr; Accueil</button>
+    <div class="progress-wrap">
+      <div class="progress-bar-bg"><div class="progress-bar" id="progressBar"></div></div>
+      <div class="progress-label" id="progressLabel"></div>
+    </div>
+    <div class="score-display" id="scoreDisplay">0 &#10003;</div>
+  </div>
+  <div class="question-card">
+    <span class="q-tag" id="qTag"></span>
+    <div class="q-text" id="qText"></div>
+    <div class="answers-grid" id="answersGrid"></div>
+    <div class="feedback-box" id="feedbackBox">
+      <p id="feedbackText"></p>
+      <div class="feedback-citation" id="feedbackCitation" style="display:none"></div>
+    </div>
+    <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Question suivante &rarr;</button>
+  </div>
+</div>
+
+<!-- FLASHCARDS -->
+<div id="flashcard">
+  <div class="quiz-header">
+    <button class="quiz-back" onclick="goHome()">&larr; Accueil</button>
+    <div class="progress-wrap">
+      <div class="progress-bar-bg"><div class="progress-bar" id="fcProgressBar"></div></div>
+      <div class="progress-label" id="fcProgressLabel"></div>
+    </div>
+    <div class="score-display" id="fcScore">&#10003; 0</div>
+  </div>
+  <div class="flashcard-card" id="flashcardCard" onclick="revealFlashcard()">
+    <div class="fc-hint" id="fcHint">Clique pour révéler la réponse</div>
+    <div class="fc-front" id="fcFront"></div>
+    <div class="fc-back" id="fcBack">
+      <div class="fc-answer" id="fcAnswer"></div>
+      <div class="fc-citation" id="fcCitation"></div>
+    </div>
+  </div>
+  <div class="fc-actions" id="fcActions" style="display:none">
+    <button class="fc-action-btn nok" onclick="fcAnswerCard(false)">&#10007; À retravailler</button>
+    <button class="fc-action-btn ok" onclick="fcAnswerCard(true)">&#10003; Bien !</button>
+  </div>
+  <p style="text-align:center;font-size:.78rem;color:var(--text3);margin-top:1rem" id="fcNotion"></p>
+</div>
+
+<!-- RESULTS -->
+<div id="results">
+  <p style="font-size:.8rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text3);margin-bottom:1rem">Résultats</p>
+  <div class="results-score" id="resultScore"></div>
+  <p class="results-msg" id="resultMsg"></p>
+  <div class="results-detail">
+    <h3>Détail des réponses</h3>
+    <div id="resultsList"></div>
+  </div>
+  <button class="restart-btn" onclick="restartSame()">Recommencer</button>
+  <button class="restart-btn outline" onclick="goHome()">Changer les thèmes</button>
+</div>
+
+<script>
+var ALL_NOTIONS=["Le Bonheur","La Conscience","L'Inconscient","La Liberté","La Vérité","La Raison","La Nature","Le Devoir","La Justice","L'État","Le Travail","La Technique","L'Art","Le Temps","La Religion","La Science","Le Langage"];
+var PHILOSOPHERS=["Platon","Aristote","Kant","Nietzsche","Hegel"];
+
+var ALL_QUESTIONS=[
+  {notion:"Le Bonheur",q:"Qu'est-ce que l'ataraxie selon Épicure ?",answers:["L'absence de trouble de l'âme et de douleur physique","La maximisation du plaisir","L'obéissance aux dieux","La richesse matérielle"],correct:0,explanation:"Pour Épicure, le bonheur = ataraxie (tranquillité de l'âme) + aponie (absence de douleur physique). Il ne s'agit pas d'accumuler les plaisirs mais d'éliminer la souffrance. Classification des désirs : naturels nécessaires (à satisfaire), naturels non nécessaires (à modérer), vains — gloire, richesse (à rejeter).",citation:"Le plaisir est le commencement et la fin de la vie heureuse. — Épicure, Lettre à Ménécée"},
+  {notion:"Le Bonheur",q:"Pour Kant, quelle est la relation entre bonheur et vertu ?",answers:["La vertu est la condition pour mériter le bonheur — le bonheur ne peut pas fonder la morale","Le bonheur est le fondement de la morale","Bonheur et vertu sont identiques","La vertu empêche le bonheur"],correct:0,explanation:"Kant distingue bonheur (subjectif, indéterminé, idéal de l'imagination) et vertu. Le souverain bien est leur union : on mérite le bonheur si l'on est vertueux. Agir pour le bonheur seul, c'est agir par inclination, non par devoir — cela n'a pas de valeur morale.",citation:"Il est nécessaire d'être bon pour mériter d'être heureux. — Kant, Critique de la raison pratique"},
+  {notion:"Le Bonheur",q:"L'eudaimonia chez Aristote désigne…",answers:["L'activité de l'âme conforme à la vertu — fin ultime de toute action humaine","Le plaisir corporel maximal","L'absence de désir","L'obéissance à la loi divine"],correct:0,explanation:"Pour Aristote, l'eudaimonia est le souverain bien. Elle consiste dans l'activité de l'âme conforme à la vertu, notamment l'exercice de la raison. Elle requiert aussi des biens extérieurs (santé, amis) et la vie en cité. La vie contemplative (theoria) en est la forme la plus haute.",citation:"Le bonheur est une certaine activité de l'âme en accord avec la vertu parfaite. — Aristote, Éthique à Nicomaque"},
+  {notion:"Le Bonheur",q:"La distinction stoïcienne fondamentale pour atteindre le bonheur est…",answers:["Ce qui dépend de nous (jugements, désirs) vs ce qui n'en dépend pas (corps, réputation, richesse)","Ce qui est plaisant et ce qui est utile","Ce qui est présent et ce qui est futur","Ce qui est naturel et ce qui est artificiel"],correct:0,explanation:"Les stoïciens (Épictète, Marc Aurèle) distinguent ce qui dépend de nous (jugements, désirs, impulsions) et ce qui n'en dépend pas (corps, richesse, mort). Le sage est heureux car il ne vise que ce qui est en son pouvoir. Les biens extérieurs lui sont 'indifférents' (adiaphora).",citation:"Ce qui trouble les hommes, ce ne sont pas les choses, mais les opinions qu'ils en ont. — Épictète, Manuel"},
+  {notion:"Le Bonheur",q:"Qu'est-ce que le tétrapharmakos épicurien ?",answers:["Ne pas craindre les dieux, ne pas craindre la mort, le bien est accessible, le mal est supportable","Les quatre vertus cardinales stoïciennes","Les quatre catégories de désirs naturels","Les quatre conditions du souverain bien selon Kant"],correct:0,explanation:"Le tétrapharmakos (quadruple remède) est la formule épicurienne de la sagesse pratique : ne pas craindre les dieux, ne pas craindre la mort, le bien est facile à obtenir, le mal est facile à supporter. Ces quatre points constituent la base de la vie heureuse selon Épicure.",citation:"Le plaisir est le commencement et la fin de la vie heureuse. — Épicure, Lettre à Ménécée"},
+  {notion:"La Conscience",q:"Le cogito cartésien établit que…",answers:["Le doute lui-même prouve l'existence du sujet pensant — première certitude indubitable","La conscience est opaque à elle-même","L'inconscient détermine la conscience","Le corps est le fondement de la conscience"],correct:0,explanation:"En doutant de tout (sens, monde, mathématiques — hypothèse du malin génie), Descartes découvre une vérité indubitable : je pense, donc je suis. La conscience est transparente à elle-même. Pas d'inconscient possible. L'âme (res cogitans) est distincte du corps (res extensa) — dualisme.",citation:"Je pense, donc je suis. — Descartes, Discours de la méthode"},
+  {notion:"La Conscience",q:"Comment Hegel explique-t-il la naissance de la conscience de soi ?",answers:["Par la reconnaissance d'une autre conscience — dialectique du maître et de l'esclave","Par l'introspection solitaire","Par le doute méthodique","Par l'accumulation de souvenirs"],correct:0,explanation:"Contre Descartes, Hegel montre que la conscience de soi se constitue dans le rapport à une autre conscience. Dialectique du maître et de l'esclave : deux consciences luttent pour la reconnaissance. Retournement : l'esclave, en travaillant, accède à une conscience plus vraie que le maître oisif.",citation:"La conscience de soi n'atteint sa satisfaction que dans une autre conscience de soi. — Hegel, Phénoménologie de l'Esprit"},
+  {notion:"La Conscience",q:"Merleau-Ponty affirme contre le dualisme cartésien que…",answers:["La conscience est toujours incarnée — je suis mon corps propre","La conscience est purement immatérielle","La conscience est une illusion","La conscience se réduit à l'inconscient"],correct:0,explanation:"Contre le dualisme cartésien âme/corps, Merleau-Ponty défend que la conscience est incarnée : je suis mon corps. Le corps propre (vécu de l'intérieur) se distingue du corps-objet anatomique. Nous percevons et agissons avant toute réflexion consciente. Le membre fantôme illustre que le corps vécu dépasse le corps anatomique.",citation:"Je ne suis pas devant mon corps, je suis dans mon corps, ou plutôt je suis mon corps. — Merleau-Ponty"},
+  {notion:"La Conscience",q:"Locke fonde l'identité personnelle sur…",answers:["La conscience et la mémoire — non sur une substance corporelle ou spirituelle","La substance corporelle","L'âme immatérielle","La raison pure"],correct:0,explanation:"Pour Locke, l'identité personnelle est fondée sur la conscience et la mémoire, non sur une substance. Je suis la même personne qu'hier parce que j'ai conscience d'être le même. Cela fonde la responsabilité morale et juridique — je suis responsable des actes passés dont j'ai conscience.",citation:"La conscience accompagne toujours la pensée, et c'est ce qui fait que chacun est ce qu'il appelle soi. — Locke"},
+  {notion:"La Conscience",q:"Freud remet en cause la transparence cartésienne de la conscience en affirmant…",answers:["Le moi n'est pas maître dans sa propre maison — l'inconscient nous détermine à notre insu","La conscience est toujours claire et distincte","Le corps n'influence pas la pensée","La conscience est une substance simple"],correct:0,explanation:"Pour Freud, la conscience n'est que la partie émergée de l'iceberg psychique. L'inconscient (refoulements, pulsions) nous détermine à notre insu. Ses manifestations : rêves, lapsus, actes manqués. L'introspection cartésienne est une illusion — seule la psychanalyse peut y accéder.",citation:"Le moi n'est pas maître dans sa propre maison. — Freud, Introduction à la psychanalyse"},
+  {notion:"L'Inconscient",q:"Dans la deuxième topique freudienne, quelles sont les trois instances ?",answers:["Ça (pulsions) / Moi (principe de réalité) / Surmoi (interdits intériorisés)","Conscient / Préconscient / Inconscient","Corps / Âme / Esprit","Désir / Raison / Volonté"],correct:0,explanation:"La 2e topique de Freud : le Ça (pôle pulsionnel — Éros/Thanatos), le Moi (principe de réalité, médiation entre Ça et Surmoi), et le Surmoi (interdits intériorisés, conscience morale souvent elle-même inconsciente). Le rêve reste la voie royale vers l'inconscient.",citation:"Le rêve est la voie royale qui mène à la connaissance de l'inconscient. — Freud"},
+  {notion:"L'Inconscient",q:"Sartre rejette l'inconscient freudien en lui substituant le concept de…",answers:["Mauvaise foi — auto-tromperie consciente pour fuir la responsabilité de choisir","Ataraxie","Déterminisme universel","Aliénation économique"],correct:0,explanation:"Sartre refuse l'inconscient : admettre une partie de soi inaccessible nierait la liberté radicale. La censure freudienne suppose un censeur conscient de ce qu'il censure — c'est contradictoire. Ce que Freud appelle inconscient est pour Sartre de la mauvaise foi.",citation:"La mauvaise foi est une conscience de la mauvaise foi. — Sartre, L'être et le néant"},
+  {notion:"L'Inconscient",q:"La critique d'Alain contre l'inconscient porte principalement sur…",answers:["L'inconscient déresponsabilise l'individu et flatte la paresse morale","L'inconscient n'est pas scientifiquement prouvable","L'inconscient est trop matérialiste","L'inconscient contredit la biologie"],correct:0,explanation:"Alain refuse l'inconscient freudien : dire 'c'est mon inconscient' revient à se déresponsabiliser. Tout ce qu'on appelle inconscient est une pensée qu'on refuse d'assumer. La psychanalyse flatte la paresse morale et enlève à l'homme sa dignité de sujet libre.",citation:"L'inconscient, c'est la conscience que l'on refuse d'avoir. — Alain"},
+  {notion:"L'Inconscient",q:"Nietzsche, précurseur de Freud, affirme que…",answers:["La grande activité psychique est inconsciente — la conscience n'est qu'une surface sociale","La conscience est transparente à elle-même","L'inconscient est exclusivement sexuel","La raison consciente gouverne toutes nos actions"],correct:0,explanation:"Avant Freud, Nietzsche montre que la conscience s'est développée pour la communication sociale, non pour la vérité — elle simplifie et caricature nos états intérieurs. Le 'je' unifié est une fiction grammaticale. Le corps et ses instincts sont plus sages que la petite raison consciente.",citation:"La grande activité principale est inconsciente. — Nietzsche, Le Gai Savoir"},
+  {notion:"La Liberté",q:"La liberté comme autonomie chez Kant signifie…",answers:["Se donner sa propre loi morale par la raison — l'hétéronomie (obéir à ses désirs, à autrui, à Dieu) est esclavage","Faire ce que l'on désire sans contrainte","Être libre de toute contrainte physique","Obéir librement à Dieu"],correct:0,explanation:"Pour Kant, la vraie liberté est l'autonomie : la raison se donne sa propre loi morale. L'hétéronomie (obéir à ses désirs, à autrui, à Dieu) est une forme d'esclavage. L'homme est à la fois phénoménal (soumis au déterminisme naturel) et nouménal (libre, capable d'agir selon la loi morale).",citation:"La liberté, c'est l'autonomie de la volonté. — Kant, Fondements de la métaphysique des mœurs"},
+  {notion:"La Liberté",q:"Spinoza critique le libre arbitre en affirmant que…",answers:["Les hommes se croient libres parce qu'ils ignorent les causes qui les déterminent","La liberté est impossible dans la nature","Seul Dieu est libre","La raison crée le libre arbitre"],correct:0,explanation:"Pour Spinoza, tout est soumis au déterminisme universel. Croire au libre arbitre, c'est ignorer les causes qui nous déterminent. La vraie liberté consiste à agir selon sa propre nature (conatus) et non sous l'empire de passions extérieures — cela exige la connaissance de la nécessité.",citation:"Les hommes se croient libres parce qu'ils sont conscients de leurs désirs et ignorent les causes qui les déterminent. — Spinoza"},
+  {notion:"La Liberté",q:"'L'homme est condamné à être libre' (Sartre) signifie que…",answers:["L'homme n'a pas de nature prédéfinie — il est entièrement responsable de ses actes sans excuse possible","La liberté est un fardeau dont il faut se libérer","L'homme est libre mais la société le contraint","La liberté est une condamnation divine"],correct:0,explanation:"Pour Sartre, l'existence précède l'essence : l'homme n'a pas de nature prédéfinie, il est pure liberté. Aucune nature, aucun Dieu, aucune société ne peut justifier ou excuser nos actes. La mauvaise foi consiste à se croire déterminé pour fuir cette responsabilité totale.",citation:"L'homme est condamné à être libre. — Sartre, L'existentialisme est un humanisme"},
+  {notion:"La Liberté",q:"Rousseau distingue trois formes de liberté. La plus haute est…",answers:["La liberté morale : obéir à la loi que l'on s'est prescrite soi-même","La liberté naturelle illimitée de l'état de nature","La liberté civile bornée par la volonté générale","La liberté d'indifférence cartésienne"],correct:0,explanation:"Rousseau distingue : liberté naturelle (illimitée mais fragile à l'état de nature), liberté civile (bornée par la volonté générale dans la cité légitime), liberté morale (obéir à la loi qu'on s'est prescrite soi-même — forme la plus haute). La société réelle a aliéné l'homme.",citation:"L'homme est né libre, et partout il est dans les fers. — Rousseau, Du contrat social"},
+  {notion:"La Vérité",q:"L'allégorie de la caverne de Platon illustre…",answers:["L'opposition entre l'opinion (doxa) et la connaissance vraie (épistémè) — chemin de la philosophie vers le Bien","La nature cyclique du temps","La structure de l'État idéal","La théorie de la connaissance innée"],correct:0,explanation:"Les prisonniers confondent les ombres (apparences sensibles) avec le réel. La vraie vérité est dans le monde des Idées (éternelles, immuables). Le chemin philosophique va de la doxa vers l'épistémè par la dialectique. Le soleil est la métaphore du Bien — source de toute vérité.",citation:"Seul le philosophe contemple la vérité — non les ombres sur la paroi. — Platon, La République"},
+  {notion:"La Vérité",q:"Le perspectivisme de Nietzsche affirme que…",answers:["Il n'y a pas de faits, seulement des interprétations — toute vérité est située, partielle et intéressée","La vérité est universelle et accessible à tous","La science détient la vérité absolue","La vérité est une propriété du langage logique"],correct:0,explanation:"Nietzsche rejette toute prétention à la vérité universelle. La vérité est une armée de métaphores oubliées. Toute vérité est située, partielle et intéressée. La prétention à l'objectivité est une volonté de puissance déguisée.",citation:"Il n'y a pas de faits, seulement des interprétations. — Nietzsche, Fragments posthumes"},
+  {notion:"La Vérité",q:"La 'révolution copernicienne' de Kant en théorie de la connaissance signifie que…",answers:["Les structures du sujet (espace, temps, catégories) organisent l'expérience — non l'inverse","La Terre tourne autour du Soleil comme modèle de vérité","La vérité est relative à chaque individu","La science remplace définitivement la philosophie"],correct:0,explanation:"Kant : ce ne sont pas nos connaissances qui se règlent sur les objets, mais les objets qui se règlent sur notre connaissance. Le sujet impose ses formes a priori (espace, temps) et ses catégories (causalité…) à l'expérience. La chose en soi (noumène) reste inaccessible.",citation:"Ce ne sont pas nos connaissances qui se règlent sur les objets, mais les objets qui se règlent sur notre connaissance. — Kant"},
+  {notion:"La Vérité",q:"Pour Descartes, le critère de la vérité est…",answers:["L'évidence rationnelle — est vrai ce qui est clair et distinct pour la raison","L'accord du plus grand nombre","La cohérence avec l'expérience sensible","La vérification expérimentale répétée"],correct:0,explanation:"Est vrai ce qui est clair et distinct pour la raison. La méthode cartésienne : évidence, analyse, synthèse, dénombrement. Le cogito est la première vérité indubitable. Dieu vérace garantit que nos idées claires et distinctes sont conformes à la réalité.",citation:"Je n'admettrai jamais comme vraie aucune chose que je ne connusse évidemment être telle. — Descartes"},
+  {notion:"La Raison",q:"Selon Kant, que se passe-t-il quand la raison dépasse les limites de l'expérience possible ?",answers:["Elle tombe dans des antinomies — contradictions insolubles (Dieu, âme, monde comme tout)","Elle atteint la vérité absolue","Elle devient raison pratique","Elle produit des idées innées"],correct:0,explanation:"Dans la Critique de la raison pure, Kant montre que la raison théorique ne connaît que les phénomènes (expérience possible). Quand elle dépasse ses limites (Dieu, âme, monde comme tout), elle tombe dans des antinomies — on peut prouver des thèses contradictoires avec une égale rigueur.",citation:"Notre raison a cette destinée particulière d'être accablée de questions qu'elle ne peut résoudre. — Kant"},
+  {notion:"La Raison",q:"La phronèsis chez Aristote désigne…",answers:["La prudence pratique qui guide l'action vers le juste milieu en situation concrète","La raison pure théorique","La capacité de déduction logique","La sagesse contemplative divine (theoria)"],correct:0,explanation:"La phronèsis (prudence) est la vertu de la raison pratique chez Aristote. Elle guide l'action en cherchant le juste milieu entre les excès. Distincte de la raison théorique (science, contemplation), elle est indispensable à l'agir bien en situation.",citation:"L'homme est un animal politique doué de raison. — Aristote, Politique"},
+  {notion:"La Raison",q:"Hegel affirme que 'ce qui est rationnel est réel'. Cela signifie que…",answers:["La raison n'est pas individuelle mais l'Esprit absolu qui se déploie dialectiquement dans l'histoire universelle","La réalité est une illusion rationnelle","Seule la logique formelle décrit le réel","La raison est séparée de l'histoire"],correct:0,explanation:"Pour Hegel, la raison n'est pas une faculté individuelle mais l'Esprit absolu qui se déploie dans l'histoire par contradictions successives (dialectique). L'histoire est le progrès de la raison — la réalité et la rationalité sont identiques et se co-constituent.",citation:"Ce qui est rationnel est réel, et ce qui est réel est rationnel. — Hegel"},
+  {notion:"La Nature",q:"Pour Hobbes, l'état de nature est caractérisé par…",answers:["Une guerre de tous contre tous — vie solitaire, misérable, dangereuse et brève","La bonté naturelle de l'homme guidé par la pitié","L'harmonie entre des individus égaux","L'absence de tout désir"],correct:0,explanation:"Pour Hobbes, sans loi ni société, l'homme est un loup pour l'homme. La vie à l'état de nature est solitaire, misérable, dangereuse et brève. Pour en sortir, les hommes cèdent leurs droits à un souverain absolu (Léviathan) en échange de la sécurité.",citation:"L'homme est un loup pour l'homme. — Hobbes, Léviathan"},
+  {notion:"La Nature",q:"Rousseau défend l'idée que…",answers:["L'homme naturel est bon et guidé par la pitié — la civilisation et la propriété privée l'ont corrompu","L'état de nature est une guerre de tous contre tous","La nature humaine est fondamentalement mauvaise","La technique libère l'homme de la nature"],correct:0,explanation:"Pour Rousseau, à l'état de nature, l'homme est libre, égal et bon. Il est guidé par l'amour de soi (instinct de conservation) et la pitié (répugnance à voir souffrir). C'est la civilisation — propriété privée, inégalités, amour-propre — qui l'a corrompu.",citation:"Tout est bien sortant des mains de l'Auteur des choses, tout dégénère entre les mains de l'homme. — Rousseau"},
+  {notion:"La Nature",q:"La vision mécaniste de la nature chez Descartes consiste à…",answers:["Réduire la nature à une res extensa régie par des lois mathématiques, sans finalité ni âme","Considérer la nature comme animée d'une âme universelle","Voir la nature comme un organisme téléologique (Aristote)","Identifier Dieu et la nature (panthéisme de Spinoza)"],correct:0,explanation:"Pour Descartes, la nature est une res extensa soumise à des lois mathématiques — pur mécanisme sans finalité ni âme. La science et la technique permettent de se rendre 'maître et possesseur de la nature'. Cette vision fonde la modernité scientifique et industrielle.",citation:"Nous rendre comme maîtres et possesseurs de la nature. — Descartes, Discours de la méthode"},
+  {notion:"La Nature",q:"La téléologie naturelle d'Aristote signifie que…",answers:["Tout être naturel tend vers sa perfection (sa fin naturelle) — la nature ne fait rien en vain","La nature est un mécanisme pur sans finalité","Seul l'homme a une finalité naturelle","Dieu a créé la nature avec un but précis révélé"],correct:0,explanation:"Aristote défend une vision téléologique (telos = fin) : tout être naturel a une essence et tend vers sa perfection. La nature ne fait rien en vain. Cette vision perdurera jusqu'à la révolution scientifique moderne (Descartes, Newton) qui lui substituera le mécanisme.",citation:"La nature ne fait rien en vain. — Aristote, Politique"},
+  {notion:"Le Devoir",q:"L'impératif catégorique de Kant se formule d'abord comme…",answers:["Agis seulement d'après la maxime que tu peux vouloir comme loi universelle","Fais aux autres ce que tu voudrais qu'on te fasse","Agis pour maximiser le bonheur du plus grand nombre","Obéis toujours à l'autorité légitime"],correct:0,explanation:"L'impératif catégorique kantien commande d'agir selon des principes universalisables. 1ère formulation : agis seulement d'après la maxime que tu peux vouloir comme loi universelle. 2e formulation : traite l'humanité toujours comme une fin, jamais seulement comme un moyen.",citation:"Agis seulement d'après la maxime grâce à laquelle tu peux vouloir qu'elle devienne une loi universelle. — Kant"},
+  {notion:"Le Devoir",q:"Pour Durkheim, d'où vient le devoir moral ?",answers:["De la société qui impose ses normes — fait social intériorisé par les individus","De la raison pure individuelle","De la nature humaine universelle","De la volonté divine révélée"],correct:0,explanation:"Durkheim défend une approche sociologique : le devoir moral est un fait social. La société impose à ses membres des obligations qui s'imposent d'abord comme contraintes extérieures avant d'être intériorisées. La conscience morale individuelle est l'intériorisation des normes du groupe.",citation:"La société est l'être moral par excellence. — Durkheim"},
+  {notion:"Le Devoir",q:"Qu'est-ce qui distingue, pour Kant, agir 'conformément au devoir' et agir 'par devoir' ?",answers:["Agir par devoir = par pur respect de la loi morale (non par inclination) — seule action à valeur morale","Les deux ont la même valeur morale","L'action conforme au devoir est la seule vraiment morale","Agir par devoir revient à agir pour le bonheur"],correct:0,explanation:"Kant distingue agir conformément au devoir (résultat correct mais motivé par intérêt, sympathie ou inclination) et agir par devoir (par pur respect de la loi morale, indépendamment de tout penchant). Seule cette dernière possède une valeur morale authentique.",citation:"Agis seulement d'après la maxime grâce à laquelle tu peux vouloir qu'elle devienne une loi universelle. — Kant"},
+  {notion:"Le Devoir",q:"Pour Sartre, la responsabilité morale est…",answers:["Absolue et sans excuse — en choisissant, j'engage l'humanité entière","Limitée par les déterminismes sociaux et historiques","Partagée avec Dieu qui guide nos actes","Relative à l'époque et à la culture"],correct:0,explanation:"Condamnés à être libres, nous sommes entièrement responsables de nos actes. Aucune nature, aucun Dieu, aucune société ne peut nous décharger. En choisissant, nous engageons l'humanité entière. L'angoisse est la conscience de cette responsabilité totale.",citation:"L'homme est condamné à être libre et responsable de tout ce qu'il fait. — Sartre"},
+  {notion:"La Justice",q:"Le 'voile d'ignorance' de Rawls est un dispositif pour…",answers:["Choisir des principes de justice équitables sans connaître sa position dans la société","Montrer que la justice doit être aveugle aux apparences","Critiquer le libéralisme politique","Défendre l'égalité absolue des revenus"],correct:0,explanation:"Rawls imagine des individus rationnels choisissant les règles de la société sans savoir quelle position ils y occuperont. Deux principes en découlent : (1) égalité des libertés fondamentales, (2) principe de différence — les inégalités ne sont acceptables que si elles profitent aux plus défavorisés.",citation:"Les inégalités sont acceptables seulement si elles profitent aux plus défavorisés. — Rawls, Théorie de la justice"},
+  {notion:"La Justice",q:"La justice distributive chez Aristote consiste à…",answers:["Distribuer selon le mérite — égalité géométrique (proportionnelle)","Donner strictement la même chose à tous","Punir les crimes proportionnellement aux fautes","Égaliser les richesses par redistribution forcée"],correct:0,explanation:"Aristote distingue : justice distributive (à chacun selon son mérite — égalité géométrique) et justice commutative (égalité dans les échanges — arithmétique). L'équité (épieikéia) corrige la loi générale dans les cas particuliers où elle serait injuste.",citation:"La justice consiste à traiter également les égaux et inégalement les inégaux. — Aristote"},
+  {notion:"La Justice",q:"Pour Platon, la justice dans la cité idéale est…",answers:["L'harmonie où chaque classe remplit sa fonction propre — gouvernée par les philosophes-rois","L'égalité absolue entre tous les citoyens","La loi du plus fort","La volonté de la majorité"],correct:0,explanation:"Dans La République, la justice est harmonie : chaque partie de l'âme (raison, cœur, désirs) et chaque classe (philosophes, guerriers, artisans) remplit sa fonction propre. La cité juste est gouvernée par les philosophes-rois qui connaissent le Bien.",citation:"La justice consiste à faire ce qui est le propre de chacun. — Platon, La République"},
+  {notion:"La Justice",q:"La justice selon Rousseau naît du…",answers:["Contrat social — ce qui est juste = ce que tous peuvent vouloir pour tous (volonté générale)","Droit du plus fort","Accord des élites éclairées","Respect des traditions ancestrales"],correct:0,explanation:"Pour Rousseau, la justice ne vient pas de la force ni de conventions arbitraires. Elle naît du contrat social : les citoyens s'accordent librement sur des lois exprimant la volonté générale — distincte de la volonté de tous (somme des intérêts particuliers).",citation:"La loi est la volonté générale en acte. — Rousseau, Du contrat social"},
+  {notion:"L'État",q:"Weber définit l'État moderne comme…",answers:["La communauté qui revendique le monopole de la violence physique légitime sur un territoire","Le garant des droits naturels des individus (Locke)","La réalisation de l'Idée éthique (Hegel)","Le résultat du contrat social entre citoyens"],correct:0,explanation:"Pour Weber, l'État est la communauté humaine qui revendique avec succès le monopole de la violence physique légitime sur un territoire. Trois types de légitimité : traditionnelle, charismatique, rationnelle-légale (État moderne bureaucratique).",citation:"L'État est la communauté qui revendique le monopole de la violence physique légitime. — Weber"},
+  {notion:"L'État",q:"Locke justifie le droit de résistance contre l'État lorsque…",answers:["L'État viole les droits naturels des individus (vie, liberté, propriété)","La majorité exprime son mécontentement","Le souverain n'est plus populaire","Le contrat social est dénoncé par les citoyens"],correct:0,explanation:"Pour Locke, les hommes créent l'État pour mieux protéger leurs droits naturels (vie, liberté, propriété). Si l'État les viole, le peuple a le droit de résistance et de révolution. Le pouvoir doit être limité et séparé (législatif/exécutif). Locke inspire le libéralisme politique moderne.",citation:"Le but de la loi n'est pas d'abolir la liberté, mais de la préserver et d'en étendre le champ. — Locke"},
+  {notion:"L'État",q:"Rousseau soutient que la souveraineté populaire est…",answers:["Inaliénable et ne peut pas être représentée — elle exige la démocratie directe","Délégable à des représentants élus","Propriété du souverain choisi par contrat","Une fiction philosophique utile"],correct:0,explanation:"Pour Rousseau, la souveraineté appartient au peuple entier et est inaliénable. Elle ne peut pas être représentée — ce qui conduit à défendre la démocratie directe. La volonté générale (visant le bien commun) est distincte de la volonté de tous (somme des intérêts particuliers).",citation:"La souveraineté ne peut être représentée, pour la même raison qu'elle ne peut être aliénée. — Rousseau"},
+  {notion:"L'État",q:"Hobbes justifie le souverain absolu (Léviathan) par…",answers:["La nécessité de sortir de l'état de nature (guerre de tous contre tous) en cédant tous ses droits","Le droit divin des rois","Le mérite intellectuel du gouvernant","La tradition et l'héritage historique"],correct:0,explanation:"Pour Hobbes, les individus cèdent tous leurs droits à un souverain absolu (Léviathan) en échange de la sécurité. Le souverain n'est pas partie au contrat — il n'est donc pas lié par lui. Toute résistance au souverain est illégitime car elle ramène à l'état de nature.",citation:"L'homme est un loup pour l'homme — seul un Léviathan peut instaurer la paix civile. — Hobbes"},
+  {notion:"Le Travail",q:"Marx identifie quatre formes d'aliénation du travailleur sous le capitalisme. Laquelle est correcte ?",answers:["Aliénation du produit, de l'acte de production, de son essence humaine, des autres hommes","Aliénation du corps, de l'âme, du temps, de l'argent","Aliénation physique, psychique, sociale, politique","Aliénation du désir, de la raison, de la mémoire, du langage"],correct:0,explanation:"Marx identifie : (1) aliénation du produit (appartient au capitaliste), (2) de l'acte de production (mécanique, subi), (3) de son essence humaine (l'ouvrier ne se réalise plus dans le travail), (4) des autres hommes (compétitivité). La plus-value est la part du travail non payée.",citation:"Le travail aliène l'ouvrier du produit de son travail, de son activité, de son être générique. — Marx"},
+  {notion:"Le Travail",q:"Dans la dialectique hégélienne du maître et de l'esclave, qui accède à une conscience plus vraie ?",answers:["L'esclave — en travaillant la nature, il extériorise son esprit et prend conscience de sa puissance","Le maître, qui consomme les fruits du travail","Les deux simultanément par réciprocité","Ni l'un ni l'autre — la dialectique reste figée"],correct:0,explanation:"Pour Hegel, l'esclave, en travaillant la nature, extériorise son esprit dans l'objet et prend conscience de sa propre puissance. Retournement paradoxal : le maître, qui consomme sans travailler, s'aliène dans la dépendance. Le travail est formateur et potentiellement émancipateur.",citation:"C'est dans le travail que la conscience de l'esclave accède à elle-même. — Hegel"},
+  {notion:"Le Travail",q:"Hannah Arendt distingue labour (labor) et work. Quelle est la différence essentielle ?",answers:["Le labour = reproduction biologique cyclique sans œuvre durable ; le work = fabrication d'objets durables qui constituent le monde","Le labour est collectif ; le work est individuel","Le labour est intellectuel ; le work est manuel","Le labour crée ; le work reproduit"],correct:0,explanation:"Arendt distingue trois activités : labour (reproduction biologique, cyclique, sans œuvre durable), work (fabrication d'objets durables — le monde humain), et action (activité politique irréversible créatrice de sens). La modernité réduit tout à la productivité et néglige l'action.",citation:"Le travail produit des biens consommables ; l'œuvre crée un monde durable. — Arendt"},
+  {notion:"La Technique",q:"Heidegger considère que le danger de la technique moderne est avant tout…",answers:["Métaphysique : elle réduit le monde à une réserve exploitable (Bestand) via l'arraisonnement (Gestell)","Économique : elle crée du chômage de masse","Social : elle individualise les personnes","Politique : elle favorise les régimes totalitaires"],correct:0,explanation:"Pour Heidegger, la technique moderne n'est pas un simple outil : c'est un mode de dévoilement qui réduit toute chose à une réserve exploitable (Bestand). L'arraisonnement (Gestell) impose de voir le monde uniquement comme ressource à optimiser. Ce danger est métaphysique — non simplement économique.",citation:"L'essence de la technique n'est absolument rien de technique. — Heidegger"},
+  {notion:"La Technique",q:"Bergson affirme que l'homme est fondamentalement un homo faber, c'est-à-dire…",answers:["Un être dont l'intelligence est essentiellement fabricatrice — la technique est constitutive de l'humanité","Un animal rationnel qui contemple en priorité","Un être social avant tout","Un être de désirs qu'il faut maîtriser"],correct:0,explanation:"Pour Bergson, l'intelligence humaine est essentiellement fabricatrice : l'homo faber précède l'homo sapiens. La technique n'est pas un ajout à la nature humaine — elle est constitutive de l'humanité. Les outils sont des prolongements du corps qui permettent à l'intelligence de se déployer dans la matière.",citation:"L'intelligence est la faculté de fabriquer des objets artificiels, en particulier des outils à faire des outils. — Bergson"},
+  {notion:"La Technique",q:"Jacques Ellul soutient que la technique contemporaine est devenue…",answers:["Autonome — elle se développe selon sa propre logique (efficacité maximale) et colonise tous les domaines","Neutre — un simple outil au service des fins humaines","Progressive — toujours bénéfique à la liberté humaine","Fragile — réorientable facilement par la politique"],correct:0,explanation:"Pour Ellul, la technique n'est plus un moyen soumis à des fins humaines : c'est un système autonome qui se développe selon sa propre logique (efficacité maximale). Elle colonise toutes les sphères (politique, culture, religion, art). L'homme moderne lui est soumis.",citation:"La technique est devenue le milieu dans lequel l'homme est plongé — elle n'est plus son outil. — Ellul"},
+  {notion:"La Technique",q:"Pour Marx, la technique dans le capitalisme est…",answers:["Un vecteur d'aliénation : la machine impose son rythme à l'ouvrier — mais pourrait libérer dans d'autres rapports sociaux","Toujours neutre et libératrice par essence","Intrinsèquement mauvaise et à rejeter","La solution définitive aux injustices sociales"],correct:0,explanation:"Pour Marx, la technique peut libérer l'homme des contraintes naturelles. Mais dans le capitalisme, la machine devient instrument d'aliénation : elle remplace l'ouvrier, impose son rythme, transforme l'homme en appendice. La technique n'est pas neutre — son usage dépend des rapports sociaux de production.",citation:"La machine n'est pas coupable de ce que les hommes font d'elle. — Marx, Le Capital"},
+  {notion:"L'Art",q:"La catharsis selon Aristote désigne…",answers:["La purification des passions (pitié et terreur) provoquée chez le spectateur par la tragédie","L'imitation parfaite et fidèle de la réalité","Le plaisir purement intellectuel de l'art","La censure des œuvres immorales"],correct:0,explanation:"Aristote réévalue la mimèsis : la tragédie produit la catharsis — en représentant des passions (pitié, terreur), elle les purifie chez le spectateur. L'art est supérieur à l'histoire : il représente non ce qui s'est passé, mais ce qui aurait pu arriver — le possible universel.",citation:"La poésie est plus philosophique que l'histoire : elle dit l'universel. — Aristote, Poétique"},
+  {notion:"L'Art",q:"Platon bannit les poètes de la cité idéale parce que…",answers:["L'art est imitation d'imitation (à trois degrés de la vérité) et excite dangereusement les passions","Les artistes ne payaient pas d'impôts","La poésie est trop difficile à comprendre pour le peuple","Les artistes revendiquaient le pouvoir politique"],correct:0,explanation:"Pour Platon, l'art est mimèsis : il imite les choses sensibles qui elles-mêmes imitent les Idées. L'œuvre est à trois degrés de la vérité. De plus, l'art excite les passions et trouble la raison. Seule la poésie en l'honneur des dieux et des héros est tolérée dans la cité idéale.",citation:"L'artiste imite les apparences des choses, non leur vérité. — Platon, La République"},
+  {notion:"L'Art",q:"Kant affirme que le beau est ce qui…",answers:["Plaît universellement sans concept — le jugement de goût prétend à l'universalité sans la démontrer","Représente le vrai avec exactitude","Procure le plus grand plaisir sensible","Est conforme aux règles de la tradition artistique"],correct:0,explanation:"Pour Kant, le jugement de goût est singulier mais prétend à l'universalité (sans pouvoir la prouver par un concept). Le beau plaît universellement sans concept. Le génie crée selon des règles qu'il donne à la nature sans pouvoir expliquer comment.",citation:"Est beau ce qui plaît universellement sans concept. — Kant, Critique de la faculté de juger"},
+  {notion:"L'Art",q:"Hegel annonce 'la fin de l'art' parce que…",answers:["L'Esprit absolu n'a plus besoin du sensible pour se manifester — la philosophie le dépasse","L'art est devenu trop commercial","Les artistes ont épuisé toutes les formes possibles","La technique a remplacé la création artistique"],correct:0,explanation:"Pour Hegel, l'art est le sensible rayonnant de l'Idée — première forme de manifestation de l'Esprit absolu. Mais il est dépassé par la religion puis la philosophie (qui pense purement l'Idée). Quand l'Esprit n'a plus besoin du sensible pour se manifester, l'art perd sa fonction spirituelle suprême.",citation:"L'art est le sensible rayonnant de l'Idée. — Hegel, Esthétique"},
+  {notion:"Le Temps",q:"Le 'triple présent' d'Augustin désigne…",answers:["Le présent du passé (mémoire), du présent (perception) et du futur (attente) — le temps est dans l'âme","Les trois temps grammaticaux","Passé, présent et futur comme données objectives","Les trois dimensions de la conscience divine"],correct:0,explanation:"Augustin : seul le présent existe vraiment, mais sous trois formes dans l'âme : présent du passé (mémoire), présent du présent (perception directe), présent du futur (attente). Le temps n'est pas dans le monde physique mais dans l'âme qui se distend (distentio animi).",citation:"Notre âme a trois formes d'attention : la mémoire, la vision directe, l'attente. — Augustin, Les Confessions"},
+  {notion:"Le Temps",q:"Bergson critique la conception scientifique du temps parce qu'elle…",answers:["Spatialise le temps en le découpant en instants juxtaposés — falsifiant la durée vécue, flux qualitatif continu","Ignore le passé au profit du présent","Confond temps physique et temps psychologique","Nie l'existence objective du temps"],correct:0,explanation:"Pour Bergson, la science spatialise le temps en le découpant en instants mesurables — c'est une falsification. La vraie nature du temps est la durée : un flux continu, qualitatif, insécable que seule la conscience vit de l'intérieur. La durée est hétérogène et créatrice.",citation:"La vraie durée est ce que l'on a toujours appelé le temps, mais perçu comme indivisible. — Bergson"},
+  {notion:"Le Temps",q:"L'être-pour-la-mort chez Heidegger signifie que…",answers:["Assumer sa mort comme possibilité la plus propre et indépassable permet de vivre authentiquement","La mort détruit tout sens de l'existence","Il faut penser constamment à la mort pour être philosophe","La mort est une illusion que la technique pourrait surmonter"],correct:0,explanation:"Pour Heidegger, l'homme (Dasein) est un être-dans-le-temps. La mort est la possibilité la plus propre, certaine et indépassable. Assumer l'être-pour-la-mort (plutôt que le fuir dans l'anonymat du 'on') permet de vivre authentiquement en prenant en charge son existence propre.",citation:"L'être-pour-la-mort est la possibilité la plus propre et indépassable du Dasein. — Heidegger"},
+  {notion:"Le Temps",q:"Aristote définit le temps comme…",answers:["Le nombre du mouvement selon l'avant et l'après — il ne peut exister sans une âme pour le mesurer","La forme a priori de la sensibilité intérieure (Kant)","Le flux de la conscience pure (Bergson)","La distension de l'âme (Augustin)"],correct:0,explanation:"Pour Aristote, le temps n'est pas le mouvement lui-même, mais sa mesure. Il ne peut exister sans une âme pour le compter. Le présent (le maintenant) est la limite entre passé et futur — pas une durée mais un instant. Le temps est objectif et lié au monde physique.",citation:"Le temps est le nombre du mouvement selon l'avant et l'après. — Aristote, Physique"},
+  {notion:"La Religion",q:"Marx décrit la religion comme 'l'opium du peuple'. Cela signifie que…",answers:["Elle console les opprimés et légitime leur soumission — retardant la prise de conscience de classe","Elle est une drogue physiquement addictive","Elle est une science dépassée par la technique","Elle est une invention des prêtres pour s'enrichir"],correct:0,explanation:"Pour Marx, la religion est une forme d'aliénation : elle projette dans un au-delà imaginaire les aspirations que les hommes ne peuvent réaliser ici-bas. Elle console et légitime la soumission. Elle disparaîtra avec l'aliénation économique.",citation:"La religion est le soupir de la créature accablée, l'opium du peuple. — Marx"},
+  {notion:"La Religion",q:"Pour Durkheim, que représente le dieu adoré dans une religion ?",answers:["La société elle-même transfigurée — la religion exprime la puissance de la société sur l'individu","Une réalité surnaturelle objective","Une invention pour contrôler les masses","Une illusion individuelle projetée collectivement"],correct:0,explanation:"Durkheim analyse la religion comme fait social : elle exprime quelque chose de réel — la puissance de la société sur l'individu. Le dieu adoré est la société transfigurée. Le sacré et le profane structurent toute religion. Les rites renforcent la cohésion sociale.",citation:"La religion est la façon dont les sociétés se représentent à elles-mêmes. — Durkheim"},
+  {notion:"La Religion",q:"Freud interprète la religion comme…",answers:["Une illusion collective — projection du sentiment d'impuissance dans un Dieu paternel tout-puissant","Une vérité symbolique profonde","La forme la plus haute de morale","Une pratique sociale neutre et bénéfique"],correct:0,explanation:"Pour Freud, la religion est une illusion fondée sur le désir : l'homme projette son impuissance face à la nature et à la mort dans un Dieu paternel tout-puissant. C'est une névrose obsessionnelle universelle qui doit être surmontée par la raison et la science.",citation:"La religion est l'illusion d'un avenir. — Freud, L'avenir d'une illusion"},
+  {notion:"La Religion",q:"Kant fonde la religion sur…",answers:["La morale — la vraie religion = accomplir ses devoirs comme commandements divins (foi rationnelle)","La révélation divine directe","L'expérience mystique individuelle","La tradition et l'autorité de l'Église"],correct:0,explanation:"Kant ne réfute pas la religion mais la fonde sur la morale. Dieu, liberté et immortalité de l'âme sont des postulats de la raison pratique — nécessaires à la morale mais non prouvables théoriquement. La vraie religion consiste à accomplir ses devoirs comme commandements divins.",citation:"La religion est la connaissance de nos devoirs comme commandements divins. — Kant"},
+  {notion:"La Science",q:"Le critère de falsifiabilité de Popper affirme qu'une théorie est scientifique si…",answers:["Elle peut en principe être réfutée par l'expérience — une théorie non réfutable n'est pas scientifique","Elle est acceptée par tous les scientifiques","Elle est prouvée de façon définitive et certaine","Elle est formulée en langage mathématique"],correct:0,explanation:"Popper critique l'inductivisme : on ne peut jamais prouver une théorie, seulement la réfuter. Critère de scientificité : la falsifiabilité. La science progresse par essais et erreurs. Exemple : l'astrologie et la psychanalyse (selon Popper) ne sont pas falsifiables, donc pas scientifiques.",citation:"La science consiste à soumettre ses théories à des tests et à accepter leur réfutation. — Popper"},
+  {notion:"La Science",q:"Bachelard affirme que la connaissance scientifique progresse…",answers:["Contre les obstacles épistémologiques — par rupture avec les certitudes trompeuses du sens commun","De manière linéaire et cumulative sans ruptures","En imitant la logique mathématique pure","Par révélation intuitive du chercheur génial"],correct:0,explanation:"Pour Bachelard, la science ne progresse pas linéairement : elle se heurte à des obstacles épistémologiques — des certitudes trompeuses issues du sens commun. La connaissance scientifique est toujours une rectification, une rupture avec les images et métaphores prématurées.",citation:"La connaissance scientifique est toujours la réforme d'une illusion. — Bachelard"},
+  {notion:"La Science",q:"Kuhn explique les révolutions scientifiques comme…",answers:["Le remplacement d'un paradigme dominant par un autre lors de crises — les paradigmes sont incommensurables","De simples corrections d'erreurs marginales dans un progrès continu","Des découvertes purement accidentelles","Des décisions politiques des académies scientifiques"],correct:0,explanation:"Kuhn montre que la science fonctionne par paradigmes : périodes de 'science normale' alternent avec des crises et des révolutions scientifiques (remplacement radical du paradigme). Copernic, Newton, Einstein sont des exemples de révolutions. Les paradigmes successifs sont incommensurables.",citation:"Les révolutions scientifiques consistent dans le remplacement d'un paradigme par un autre. — Kuhn"},
+  {notion:"Le Langage",q:"L'arbitraire du signe chez Saussure signifie que…",answers:["Le lien entre signifiant (forme sonore) et signifié (concept) est purement conventionnel — non naturel","Le langage imite les sons naturels (onomatopées)","Les mots expriment directement et naturellement les choses","Le sens est imposé arbitrairement par les pouvoirs dominants"],correct:0,explanation:"Saussure : le signe est composé d'un signifiant (image acoustique) et d'un signifié (concept). Leur lien est arbitraire — conventionnel, non naturel. La langue est un système de différences pures où chaque signe tire sa valeur de sa différence avec les autres.",citation:"Dans la langue, il n'y a que des différences. — Saussure, Cours de linguistique générale"},
+  {notion:"Le Langage",q:"Wittgenstein dans les Investigations philosophiques affirme que le sens d'un mot est…",answers:["Son usage dans des pratiques langagières (jeux de langage) — le sens émerge de la pratique","Une idée mentale claire et distincte préexistante","Sa référence directe à un objet du monde","Défini une fois pour toutes par le dictionnaire"],correct:0,explanation:"Dans ses Investigations philosophiques, Wittgenstein abandonne l'idée d'un sens fixe : le sens d'un mot est son usage dans la pratique (jeux de langage). Les problèmes philosophiques naissent du mauvais usage du langage. La philosophie doit soigner les maladies du langage.",citation:"Les limites de mon langage signifient les limites de mon propre monde. — Wittgenstein"},
+  {notion:"Le Langage",q:"Pour Nietzsche, le langage trahit la réalité parce que…",answers:["Les vérités sont des métaphores usées dont on a oublié l'origine — la grammaire impose des fictions (sujet, causalité)","Le langage révèle directement et fidèlement la réalité","La grammaire reflète exactement la structure du monde","Le langage est un outil neutre et objectif"],correct:0,explanation:"Pour Nietzsche, le langage n'est pas neutre : il fixe, rigidifie et caricature le flux du réel. La grammaire impose des fictions (le sujet, la causalité) que nous prenons pour des réalités. Les vérités ne sont que des métaphores usées dont on a oublié l'origine poétique.",citation:"Les vérités sont des illusions dont on a oublié qu'elles le sont — des métaphores usées. — Nietzsche"},
+  {notion:"Le Langage",q:"Merleau-Ponty affirme que le langage…",answers:["Est un geste du corps qui crée du sens — la parole parlante précède la langue instituée","Est un simple code pour transmettre des pensées préexistantes","Est une construction sociale arbitraire sans rapport au corps","Reflète des idées innées de l'esprit"],correct:0,explanation:"Le langage n'est pas pour Merleau-Ponty un simple codage de pensées préexistantes. Il est un geste du corps qui crée du sens. La parole parlante (acte expressif original) précède la parole parlée (langue instituée). Les grands auteurs créent des sens nouveaux qui n'existaient pas avant l'œuvre.",citation:"La parole n'est pas le signe de la pensée — elle est la pensée elle-même. — Merleau-Ponty"},
+  {notion:"Platon",q:"La thèse platonicienne de l'anamnèse affirme que…",answers:["Toute connaissance est réminiscence — l'âme immortelle se souvient des Idées contemplées avant la naissance","La connaissance vient exclusivement de l'expérience sensible","La connaissance est construite par le sujet (Kant)","La connaissance est révélée par les dieux"],correct:0,explanation:"Pour Platon, l'âme immortelle a contemplé les Idées avant sa naissance. Apprendre, c'est se souvenir (anamnèse). C'est pourquoi Socrate peut 'accoucher' les idées (maïeutique) : les savoirs y sont déjà latents. C'est le fondement de l'innéisme platonicien.",citation:"Seul le philosophe contemple la vérité — non les ombres sur la paroi. — Platon"},
+  {notion:"Platon",q:"Les philosophes-rois dans La République sont légitimes à gouverner parce que…",answers:["Ils connaissent le Bien — la connaissance du Bien est la seule légitimité valide pour gouverner","Ils ont le plus de richesse et de force","Ils ont été élus démocratiquement","Ils sont les plus âgés et les plus expérimentés"],correct:0,explanation:"Dans la cité idéale de Platon, les philosophes-rois gouvernent parce qu'ils ont accompli le chemin de la caverne jusqu'au Soleil (le Bien). Les trois classes (philosophes, guerriers, artisans) correspondent aux trois parties de l'âme (raison, cœur, désirs).",citation:"La justice consiste à faire ce qui est le propre de chacun. — Platon, La République"},
+  {notion:"Platon",q:"Pour Platon, le tyran est paradoxalement…",answers:["Le moins libre — esclave de ses passions — bien qu'il semble tout-puissant","Le plus heureux car il fait tout ce qu'il veut","Un idéal de gouvernant fort et décisif","Un philosophe mal orienté qui peut être rééduqué"],correct:0,explanation:"Pour Platon, la tyrannie est la pire des constitutions. Le tyran, esclave de ses passions (partie désirante de l'âme dominante), est le moins libre de tous. La vraie liberté est la gouvernance de l'âme par la raison (logistikon). C'est l'inversion paradoxale de la liberté apparente et réelle.",citation:"La justice consiste à faire ce qui est le propre de chacun. — Platon"},
+  {notion:"Aristote",q:"La téléologie d'Aristote signifie que…",answers:["Tout être naturel tend vers sa perfection (sa fin naturelle) — la nature ne fait rien en vain","La nature est un mécanisme pur sans finalité (comme chez Descartes)","Seul l'homme a une finalité naturelle","Dieu a créé le monde avec un but révélé"],correct:0,explanation:"Aristote défend une vision téléologique (telos = fin) : tout être naturel a une essence et tend vers sa perfection. La nature ne fait rien en vain. Cette vision perdurera jusqu'à la révolution scientifique moderne (mécanisme cartésien) qui lui substituera la causalité efficiente.",citation:"La nature ne fait rien en vain. — Aristote"},
+  {notion:"Aristote",q:"Aristote considère que l'homme est naturellement un animal politique parce que…",answers:["La cité est une réalité naturelle — l'homme ne peut atteindre l'eudaimonia seul hors de la cité","L'État est un contrat artificiel entre individus (Hobbes, Rousseau)","La politique est un mal nécessaire","L'homme cherche naturellement la domination des autres"],correct:0,explanation:"Pour Aristote, la cité n'est pas une convention mais une réalité naturelle : l'homme est naturellement un animal politique (zôon politikon). Il ne peut atteindre le bonheur ni se réaliser pleinement hors de la communauté politique. L'homme hors cité est soit une bête, soit un dieu.",citation:"L'homme est un animal politique doué de raison. — Aristote"},
+  {notion:"Kant",q:"Les trois postulats de la raison pratique chez Kant sont…",answers:["La liberté, l'immortalité de l'âme et l'existence de Dieu — nécessaires à la morale, non prouvables théoriquement","Le temps, l'espace et la causalité","L'expérience, la raison et l'intuition","Le devoir, la vertu et le bonheur"],correct:0,explanation:"Kant pose trois postulats de la raison pratique (nécessaires à la morale mais non prouvables théoriquement) : la liberté (condition de la responsabilité morale), l'immortalité de l'âme (pour que la progression vers la vertu ait un sens), et l'existence de Dieu (garant de l'union bonheur/vertu).",citation:"La liberté, c'est l'autonomie de la volonté. — Kant"},
+  {notion:"Kant",q:"Qu'est-ce que le sublime chez Kant ?",answers:["Ce qui dépasse notre sensibilité par sa grandeur ou puissance — révèle notre supériorité morale sur la nature","La beauté parfaite et harmonieuse","Un sentiment de plaisir pur sans concept","La beauté utile et fonctionnelle"],correct:0,explanation:"Le sublime diffère du beau : il s'agit d'une grandeur ou puissance qui dépasse notre sensibilité (une tempête, une montagne immense). Face au sublime, nous ressentons d'abord un effroi, puis une élévation : notre raison morale est supérieure à la nature qui nous écrase physiquement.",citation:"Est beau ce qui plaît universellement sans concept. — Kant, Critique de la faculté de juger"},
+  {notion:"Nietzsche",q:"La 'mort de Dieu' chez Nietzsche signifie que…",answers:["L'effondrement des valeurs absolues ouvre une crise du nihilisme — et l'opportunité de créer de nouvelles valeurs","Dieu a disparu physiquement de l'univers","La religion a été remplacée définitivement par la science","L'Église a simplement perdu son pouvoir politique"],correct:0,explanation:"La mort de Dieu signifie l'effondrement des valeurs absolues sur lesquelles la civilisation occidentale était fondée. Cela ouvre une crise du nihilisme — mais aussi une opportunité créatrice : le surhomme (Übermensch) est celui qui crée ses propres valeurs après la mort de Dieu.",citation:"Dieu est mort — nous l'avons tué. — Nietzsche, Le Gai Savoir"},
+  {notion:"Nietzsche",q:"La volonté de puissance chez Nietzsche désigne avant tout…",answers:["Une tendance à se dépasser et créer de nouvelles valeurs — non la domination sur autrui","Le désir de dominer politiquement les autres","La recherche du pouvoir économique","L'instinct de conservation biologique"],correct:0,explanation:"La volonté de puissance n'est pas la soif de domination politique ou la force brute. C'est une tendance fondamentale à se surpasser, à créer de nouvelles valeurs et à affirmer la vie. Elle s'oppose au nihilisme et à la morale du ressentiment.",citation:"L'homme ne cherche pas le bonheur — seul l'Anglais fait cela. — Nietzsche"},
+  {notion:"Nietzsche",q:"La généalogie de la morale de Nietzsche révèle que…",answers:["La morale du 'bien et du mal' a été inventée par les esclaves par ressentiment — une morale de troupeau","La morale est fondée sur la raison universelle (Kant)","La morale découle naturellement de la nature humaine","La morale est le progrès rationnel de l'histoire (Hegel)"],correct:0,explanation:"La méthode généalogique recherche l'origine des valeurs morales dans des rapports de force. Nietzsche montre que le 'bien' et le 'mal' ont été inventés par les esclaves (moralement faibles) par ressentiment contre les forts. C'est une morale de troupeau qui domine la civilisation occidentale.",citation:"Il n'y a pas de faits, seulement des interprétations. — Nietzsche"},
+  {notion:"Hegel",q:"La dialectique hégélienne affirme que…",answers:["La contradiction est le moteur du développement de la réalité et de la pensée — l'Esprit se déploie dans l'histoire","Toute vérité est relative et aucune synthèse n'est possible","Les opposés se détruisent mutuellement sans progrès","La logique formelle (Aristote) suffit à décrire le réel"],correct:0,explanation:"La dialectique hégélienne pose la contradiction comme moteur du réel : une thèse engendre son contraire (antithèse), et leur dépassement produit une synthèse qui élève le contenu des deux. C'est ainsi que l'Esprit absolu se déploie dans l'histoire universelle.",citation:"Ce qui est rationnel est réel, et ce qui est réel est rationnel. — Hegel"},
+  {notion:"Hegel",q:"Pour Hegel, la vraie liberté se réalise dans…",answers:["Les institutions éthiques concrètes (famille, société civile, État) — la liberté abstraite mène à la Terreur","La nature sauvage hors de toute institution","L'intériorité de la conscience individuelle","Le refus de toute contrainte sociale"],correct:0,explanation:"Pour Hegel, la liberté abstraite (celle de la Révolution française) mène à la Terreur. La vraie liberté est la liberté concrète qui se réalise dans les institutions éthiques : famille, société civile, État. L'État est la synthèse — la réalité de l'idée éthique.",citation:"Ce qui est rationnel est réel, et ce qui est réel est rationnel. — Hegel"}
+];
+
+var ALL_FLASHCARDS=[
+  {notion:"Le Bonheur",q:"Différence entre plaisir, joie et bonheur ?",a:"Le plaisir = satisfaction immédiate d'un désir ponctuel. La joie = émotion vive mais passagère liée à un événement. Le bonheur = état de satisfaction complète et durable où tous les désirs essentiels sont accomplis. La béatitude = bonheur parfait et stable (idéal du sage ou vie divine).",citation:"Le plaisir est le commencement et la fin de la vie heureuse. — Épicure"},
+  {notion:"La Conscience",q:"Différence entre conscience immédiate et conscience réfléchie ?",a:"Conscience immédiate = présence spontanée au monde et à ses propres états sans retour réflexif. Conscience réfléchie = se prendre soi-même pour objet : 'je pense que je pense'. Conscience morale = faculté de juger ses propres actes selon le bien et le mal.",citation:"Je pense, donc je suis. — Descartes"},
+  {notion:"L'Inconscient",q:"Différence entre les deux topiques freudiennes ?",a:"1ère topique : Inconscient (désirs refoulés, inaccessibles) / Préconscient (accessible par l'attention) / Conscient. 2ème topique : Ça (pulsions — Éros/Thanatos) / Moi (principe de réalité, médiation) / Surmoi (interdits intériorisés — souvent lui-même inconscient).",citation:"Le moi n'est pas maître dans sa propre maison. — Freud"},
+  {notion:"La Liberté",q:"Différence entre liberté négative et liberté positive ?",a:"Liberté négative (Mill) = absence de contrainte extérieure — vision libérale classique. Liberté positive = capacité réelle de se gouverner soi-même, maîtrise intérieure. Libre arbitre = pouvoir de choisir entre plusieurs possibilités. Autonomie (Kant) = se donner sa propre loi morale.",citation:"L'homme est condamné à être libre. — Sartre"},
+  {notion:"La Vérité",q:"Différence entre vérité de fait et vérité de raison ?",a:"Vérités de fait = propositions empiriques vérifiables par l'expérience, contingentes (elles pourraient ne pas être). Vérités de raison = nécessaires et universelles, leur contraire est impossible (ex. mathématiques). Distinction classique reprise par Leibniz puis Kant.",citation:"Il n'y a pas de faits, seulement des interprétations. — Nietzsche"},
+  {notion:"La Raison",q:"Différence entre raison théorique et raison pratique chez Kant ?",a:"Raison théorique (Critique de la raison pure) = faculté de connaître — cherche la vérité sur ce qui est. Ses limites : elle ne connaît que les phénomènes. Raison pratique (Critique de la raison pratique) = faculté d'agir — détermine ce que l'on doit faire moralement.",citation:"Notre raison a cette destinée particulière d'être accablée de questions qu'elle ne peut résoudre. — Kant"},
+  {notion:"La Nature",q:"Différence entre l'état de nature chez Hobbes et chez Rousseau ?",a:"Hobbes : état de nature = guerre de tous contre tous — vie solitaire, misérable, dangereuse et brève. L'homme est un loup pour l'homme. Rousseau : l'homme naturel est bon, guidé par l'amour de soi et la pitié. C'est la civilisation (propriété privée, inégalités) qui le corrompt.",citation:"L'homme est né libre, et partout il est dans les fers. — Rousseau"},
+  {notion:"Le Devoir",q:"Différence entre obligation légale et devoir moral chez Kant ?",a:"Obligation légale = contrainte externe imposée par la loi ou la société. Devoir moral = exigence intérieure issue de la raison, auto-imposée. Inclination = ce que l'on désire spontanément (opposé au vrai devoir moral). Seul agir par devoir a une valeur morale.",citation:"Agis seulement d'après la maxime que tu peux vouloir comme loi universelle. — Kant"},
+  {notion:"La Justice",q:"Différence entre justice commutative et distributive (Aristote) ?",a:"Justice commutative = égalité arithmétique dans les échanges (chacun donne et reçoit l'équivalent — contrats, réparations). Justice distributive = égalité géométrique selon le mérite (à chacun proportionnellement à ce qu'il a apporté). L'équité (épieikéia) corrige la loi dans les cas particuliers.",citation:"La justice consiste à traiter également les égaux et inégalement les inégaux. — Aristote"},
+  {notion:"L'État",q:"Différence entre légalité et légitimité ?",a:"Légalité = conformité à la loi positive en vigueur. Légitimité = ce qui justifie moralement l'autorité (distincte de la simple légalité). Une loi peut être légale sans être légitime (ex. lois d'apartheid). Une révolution peut être légitime sans être encore légale.",citation:"L'État est la communauté qui revendique le monopole de la violence physique légitime. — Weber"},
+  {notion:"Le Travail",q:"Différence entre labour, work et action chez Arendt ?",a:"Labour = reproduction biologique cyclique, sans œuvre durable (ex. cuisiner, nettoyer). Work = fabrication d'objets durables constituant le monde humain (ex. construire, créer une œuvre d'art). Action = activité politique irréversible créatrice de sens — la seule qui fonde vraiment la liberté.",citation:"Le travail produit des biens consommables ; l'œuvre crée un monde durable. — Arendt"},
+  {notion:"La Technique",q:"Différence entre outil et machine selon les philosophes de la technique ?",a:"Outil = prolongement du corps humain, entièrement soumis à la volonté de son utilisateur (marteau, couteau). Machine = système semi-autonome qui tend à inverser la relation — son rythme s'impose à l'ouvrier qui finit par la 'servir'. La machine est plus aliénante que l'outil.",citation:"L'essence de la technique n'est absolument rien de technique. — Heidegger"},
+  {notion:"L'Art",q:"Différence entre le beau et le sublime chez Kant ?",a:"Beau = ce qui plaît universellement sans concept — accord harmonieux des facultés (imagination + entendement). Sublime = ce qui dépasse notre sensibilité par sa grandeur ou puissance — il provoque d'abord un effroi, puis révèle notre supériorité morale sur la nature (grandeur de notre raison).",citation:"Est beau ce qui plaît universellement sans concept. — Kant"},
+  {notion:"Le Temps",q:"Différence entre temps physique et durée selon Bergson ?",a:"Temps physique = succession mesurable d'instants juxtaposés (le temps de la science — quantitatif, spatial, homogène). Durée = temps tel qu'il est vécu de l'intérieur par la conscience — flux qualitatif continu, hétérogène, insécable, créateur. La science falsifie la durée en la spatialisant.",citation:"La vraie durée est ce que l'on a toujours appelé le temps, mais perçu comme indivisible. — Bergson"},
+  {notion:"La Religion",q:"Différence entre foi, rite et sacré (Durkheim) ?",a:"Foi = adhésion à des croyances non prouvées — acte de confiance libre (Pascal : le pari). Rite = pratique répétée et codifiée marquant l'appartenance religieuse et renforçant la cohésion sociale. Sacré = ce qui est séparé, intouchable, lié au divin — opposé au profane.",citation:"La religion est la façon dont les sociétés se représentent à elles-mêmes. — Durkheim"},
+  {notion:"La Science",q:"Différence entre hypothèse et paradigme (Kuhn) ?",a:"Hypothèse = proposition provisoire soumise à la vérification expérimentale — elle peut être réfutée (Popper). Paradigme = ensemble des présupposés, méthodes et valeurs partagés par une communauté scientifique — il structure invisiblement la 'science normale' et résiste aux anomalies.",citation:"Les révolutions scientifiques consistent dans le remplacement d'un paradigme par un autre. — Kuhn"},
+  {notion:"Le Langage",q:"Différence entre langue et parole chez Saussure ?",a:"Langue = le système de signes partagé par une communauté — fait social abstrait, code collectif (niveau du système). Parole = l'usage individuel et concret de la langue dans une situation donnée — personnelle, variable, irréductible au système (niveau de l'usage).",citation:"Dans la langue, il n'y a que des différences. — Saussure"},
+  {notion:"Platon",q:"Qu'est-ce que la dialectique et la maïeutique chez Platon/Socrate ?",a:"Dialectique = méthode philosophique qui remonte des opinions et apparences sensibles vers les Idées par questions/réponses — chemin de la doxa vers l'épistémè. Maïeutique (Socrate) = 'l'art d'accoucher les esprits' : les vérités sont déjà latentes (anamnèse), le philosophe aide à les faire émerger.",citation:"Seul le philosophe contemple la vérité — non les ombres sur la paroi. — Platon"},
+  {notion:"Aristote",q:"Qu'est-ce que la vertu comme juste milieu (mésotès) chez Aristote ?",a:"La vertu est un état stable (hexis) acquis par l'habitude (ethos), qui consiste à choisir le juste milieu entre deux excès (l'excès et le défaut). Ex : le courage est le milieu entre lâcheté (défaut) et témérité (excès). La phronèsis (prudence) guide ce choix en situation concrète.",citation:"Le bonheur est une certaine activité de l'âme en accord avec la vertu parfaite. — Aristote"},
+  {notion:"Kant",q:"Qu'est-ce que la révolution copernicienne de Kant en épistémologie ?",a:"Kant renverse la relation traditionnelle sujet/objet : ce ne sont pas nos connaissances qui se règlent sur les objets, mais les objets qui se règlent sur notre connaissance. Le sujet impose ses formes a priori (espace, temps) et catégories (causalité…) à l'expérience. La chose en soi reste inaccessible.",citation:"Ce ne sont pas nos connaissances qui se règlent sur les objets, mais les objets qui se règlent sur notre connaissance. — Kant"},
+  {notion:"Nietzsche",q:"Qu'est-ce que l'éternel retour chez Nietzsche ?",a:"L'éternel retour est la pensée que tout ce qui existe reviendra infiniment à l'identique. C'est le plus grand test de l'affirmation de la vie (amor fati) : le surhomme est celui qui dit oui à l'éternel retour de toutes choses, y compris les plus douloureuses. C'est l'antidote au nihilisme.",citation:"Dieu est mort — nous l'avons tué. — Nietzsche"},
+  {notion:"Hegel",q:"Qu'est-ce que la Phénoménologie de l'Esprit de Hegel ?",a:"La Phénoménologie retrace le chemin de la conscience ordinaire jusqu'au Savoir absolu. Elle montre comment la conscience se développe dialectiquement : conscience → conscience de soi (dialectique maître/esclave) → raison → esprit → religion → savoir absolu (philosophie).",citation:"Ce qui est rationnel est réel, et ce qui est réel est rationnel. — Hegel"}
+];
+
+var selectedMode='qcm';
+var selectedNotions=new Set([].concat(ALL_NOTIONS,PHILOSOPHERS));
+var sessionQuestions=[];
+var sessionFlashcards=[];
+var currentIdx=0;
+var score=0;
+var answered=false;
+var sessionResults=[];
+var fcKnown=0;
+var fcReview=[];
+
+function buildNotionGrid(){
+  var grid=document.getElementById('notionsGrid');
+  ALL_NOTIONS.forEach(function(n){
+    var btn=document.createElement('button');
+    btn.className='notion-btn selected';
+    btn.textContent=n;
+    btn.dataset.notion=n;
+    btn.onclick=function(){toggleNotion(n,btn);};
+    grid.appendChild(btn);
+  });
+  PHILOSOPHERS.forEach(function(p){
+    var btn=document.createElement('button');
+    btn.className='notion-btn philo selected';
+    btn.textContent=p;
+    btn.dataset.notion=p;
+    btn.onclick=function(){toggleNotion(p,btn);};
+    grid.appendChild(btn);
+  });
+}
+
+function toggleNotion(n,btn){
+  if(selectedNotions.has(n)){selectedNotions.delete(n);btn.classList.remove('selected');}
+  else{selectedNotions.add(n);btn.classList.add('selected');}
+  document.getElementById('startBtn').disabled=selectedNotions.size===0;
+}
+
+function selectAll(val){
+  document.querySelectorAll('.notion-btn').forEach(function(btn){
+    if(val){selectedNotions.add(btn.dataset.notion);btn.classList.add('selected');}
+    else{selectedNotions.delete(btn.dataset.notion);btn.classList.remove('selected');}
+  });
+  document.getElementById('startBtn').disabled=!val;
+}
+
+function selectMode(mode,el){
+  selectedMode=mode;
+  document.querySelectorAll('.mode-card').forEach(function(c){c.classList.remove('active');});
+  el.classList.add('active');
+}
+
+function shuffle(arr){
+  var a=arr.slice();
+  for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}
+  return a;
+}
+
+function startSession(){
+  if(selectedMode==='qcm')startQCM();
+  else startFlashcards();
+}
+
+function startQCM(){
+  var pool=ALL_QUESTIONS.filter(function(q){return selectedNotions.has(q.notion);});
+  sessionQuestions=shuffle(pool).slice(0,Math.min(pool.length,20));
+  currentIdx=0;score=0;sessionResults=[];answered=false;
+  document.getElementById('home').style.display='none';
+  document.getElementById('quiz').style.display='block';
+  showQuestion();
+}
+
+function showQuestion(){
+  var q=sessionQuestions[currentIdx];
+  answered=false;
+  document.getElementById('qTag').textContent=q.notion;
+  document.getElementById('qText').textContent=q.q;
+  document.getElementById('feedbackBox').classList.remove('show');
+  document.getElementById('nextBtn').classList.remove('show');
+  document.getElementById('feedbackCitation').style.display='none';
+  updateProgress();
+  var shuffled=shuffle(q.answers.map(function(a,i){return{text:a,origIdx:i};}));
+  var grid=document.getElementById('answersGrid');
+  grid.innerHTML='';
+  ['A','B','C','D'].forEach(function(letter,i){
+    var ans=shuffled[i];
+    var btn=document.createElement('button');
+    btn.className='answer-btn';
+    btn.innerHTML='<span class="answer-letter">'+letter+'</span><span>'+ans.text+'</span>';
+    btn.onclick=(function(oi,q2,b,g){return function(){selectAnswer(oi,q2,b,g);};})(ans.origIdx,q,btn,grid);
+    grid.appendChild(btn);
+  });
+}
+
+function selectAnswer(origIdx,q,clickedBtn,grid){
+  if(answered)return;
+  answered=true;
+  var btns=grid.querySelectorAll('.answer-btn');
+  btns.forEach(function(b){b.disabled=true;});
+  var isCorrect=(origIdx===q.correct);
+  clickedBtn.classList.add(isCorrect?'correct':'wrong');
+  if(!isCorrect){
+    btns.forEach(function(b){
+      var span=b.querySelector('span:last-child');
+      if(span&&span.textContent===q.answers[q.correct])b.classList.add('correct');
+    });
+  }
+  if(isCorrect)score++;
+  sessionResults.push({q:q.q,correct:isCorrect,correctAnswer:q.answers[q.correct]});
+  document.getElementById('feedbackText').innerHTML=(isCorrect?'<strong>&#10003; Correct !</strong> ':'<strong>&#10007; Incorrect.</strong> ')+q.explanation;
+  if(q.citation){
+    var cit=document.getElementById('feedbackCitation');
+    cit.textContent='\u00ab '+q.citation+' \u00bb';
+    cit.style.display='block';
+  }
+  document.getElementById('feedbackBox').classList.add('show');
+  var nb=document.getElementById('nextBtn');
+  nb.classList.add('show');
+  nb.textContent=currentIdx<sessionQuestions.length-1?'Question suivante \u2192':'Voir les r\u00e9sultats \u2192';
+  document.getElementById('scoreDisplay').textContent=score+' \u2713';
+}
+
+function nextQuestion(){
+  currentIdx++;
+  if(currentIdx>=sessionQuestions.length)showResults();
+  else showQuestion();
+}
+
+function updateProgress(){
+  var total=sessionQuestions.length;
+  document.getElementById('progressBar').style.width=((currentIdx)/total*100)+'%';
+  document.getElementById('progressLabel').textContent=(currentIdx+1)+' / '+total;
+}
+
+function showResults(){
+  document.getElementById('quiz').style.display='none';
+  document.getElementById('results').style.display='block';
+  var total=sessionQuestions.length;
+  var pct=Math.round((score/total)*100);
+  document.getElementById('resultScore').textContent=pct+'%';
+  var msgs=['Continue \u00e0 travailler ! \ud83d\udcaa','Bon d\u00e9but, pers\u00e9v\u00e8re !','Pas mal du tout !','Bien jou\u00e9 !','Excellent ! Bravo !'];
+  document.getElementById('resultMsg').textContent=msgs[Math.min(4,Math.floor(pct/20))];
+  var list=document.getElementById('resultsList');
+  list.innerHTML='';
+  sessionResults.forEach(function(r){
+    var div=document.createElement('div');
+    div.className='result-item';
+    div.innerHTML='<div class="result-dot '+(r.correct?'ok':'ko')+'"></div><div><div class="result-q">'+r.q+'</div>'+(r.correct?'':'<div class="result-a">R\u00e9ponse : '+r.correctAnswer+'</div>')+'</div>';
+    list.appendChild(div);
+  });
+}
+
+function restartSame(){
+  document.getElementById('results').style.display='none';
+  if(selectedMode==='qcm')startQCM();
+  else startFlashcards();
+}
+
+function goHome(){
+  document.getElementById('quiz').style.display='none';
+  document.getElementById('flashcard').style.display='none';
+  document.getElementById('results').style.display='none';
+  document.getElementById('home').style.display='flex';
+}
+
+function startFlashcards(){
+  var pool=ALL_FLASHCARDS.filter(function(f){return selectedNotions.has(f.notion);});
+  sessionFlashcards=shuffle(pool);
+  fcReview=sessionFlashcards.slice();
+  currentIdx=0;fcKnown=0;
+  document.getElementById('home').style.display='none';
+  document.getElementById('flashcard').style.display='block';
+  showFlashcard();
+}
+
+function showFlashcard(){
+  if(fcReview.length===0){showFCDone();return;}
+  var card=fcReview[currentIdx%fcReview.length];
+  document.getElementById('fcFront').textContent=card.q;
+  document.getElementById('fcAnswer').textContent=card.a;
+  document.getElementById('fcCitation').textContent='\u00ab '+card.citation+' \u00bb';
+  document.getElementById('fcBack').classList.remove('show');
+  document.getElementById('fcActions').style.display='none';
+  document.getElementById('fcHint').textContent='Clique pour r\u00e9v\u00e9ler la r\u00e9ponse';
+  document.getElementById('fcNotion').textContent=card.notion;
+  updateFCProgress();
+}
+
+function revealFlashcard(){
+  if(document.getElementById('fcBack').classList.contains('show'))return;
+  document.getElementById('fcBack').classList.add('show');
+  document.getElementById('fcActions').style.display='flex';
+  document.getElementById('fcHint').textContent='Tu savais ?';
+}
+
+function fcAnswerCard(knew){
+  if(knew){
+    fcKnown++;
+    fcReview.splice(currentIdx%fcReview.length,1);
+  } else {
+    currentIdx++;
+  }
+  document.getElementById('fcScore').textContent='\u2713 '+fcKnown;
+  if(fcReview.length===0){showFCDone();return;}
+  showFlashcard();
+}
+
+function showFCDone(){
+  document.getElementById('flashcard').style.display='none';
+  document.getElementById('results').style.display='block';
+  var total=sessionFlashcards.length;
+  var pct=Math.round((fcKnown/total)*100);
+  document.getElementById('resultScore').textContent=pct+'%';
+  document.getElementById('resultMsg').textContent=pct>=80?'Excellente ma\u00eetrise !':pct>=50?'Bonne progression, continue !':'Continue \u00e0 r\u00e9viser !';
+  document.getElementById('resultsList').innerHTML='<p style="font-size:.9rem;color:var(--text2)">'+fcKnown+' / '+total+' flashcards ma\u00eetris\u00e9es.</p>';
+}
+
+function updateFCProgress(){
+  var done=sessionFlashcards.length-fcReview.length;
+  var total=sessionFlashcards.length;
+  document.getElementById('fcProgressBar').style.width=(total>0?done/total*100:0)+'%';
+  document.getElementById('fcProgressLabel').textContent=done+' / '+total+' ma\u00eetris\u00e9es';
+}
+
+buildNotionGrid();
+</script>
+</body>
+</html>
